@@ -13,29 +13,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Unzip GitUpLite-v1.zip
+      - name: Unzip GitUpLite
         run: |
-          if [ -f "GitUpLite-v1.zip" ]; then
+          if [ -f "GitUpLite-v2.zip" ]; then
+            unzip -o GitUpLite-v2.zip -d .
+          elif [ -f "GitUpLite-v1.zip" ]; then
             unzip -o GitUpLite-v1.zip -d .
-          elif [ -f "GitUpLite.zip" ]; then
-            unzip -o GitUpLite.zip -d .
           else
-            echo "File GitUpLite-v1.zip tidak ditemukan di root repo!"
+            echo "File ZIP GitUpLite tidak ditemukan di root repo!"
             exit 1
           fi
           ls -la GitUpLite
-
-       - name: Patch newline bug in MainActivity.kt
-        run: |
-          python3 -c '
-          p = "GitUpLite/app/src/main/java/com/baimdevs/gituplite/MainActivity.kt"
-          s = open(p).read()
-          old = """\"Sukses!\nCommit: ${res.optString("commit_sha")}\nUploaded: ${res.optInt("uploaded")} | Skipped (same SHA): ${res.optInt("skipped")}\""""
-          new = """\"Sukses!\\nCommit: ${res.optString("commit_sha")}\\nUploaded: ${res.optInt("uploaded")} | Skipped (same SHA): ${res.optInt("skipped")}\""""
-          assert old in s, "Target string not found"
-          open(p, "w").write(s.replace(old, new))
-          '
-          
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
