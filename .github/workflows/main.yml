@@ -25,6 +25,18 @@ jobs:
           fi
           ls -la GitUpLite
 
+       - name: Patch newline bug in MainActivity.kt
+        run: |
+          python3 -c '
+          p = "GitUpLite/app/src/main/java/com/baimdevs/gituplite/MainActivity.kt"
+          s = open(p).read()
+          old = """\"Sukses!\nCommit: ${res.optString("commit_sha")}\nUploaded: ${res.optInt("uploaded")} | Skipped (same SHA): ${res.optInt("skipped")}\""""
+          new = """\"Sukses!\\nCommit: ${res.optString("commit_sha")}\\nUploaded: ${res.optInt("uploaded")} | Skipped (same SHA): ${res.optInt("skipped")}\""""
+          assert old in s, "Target string not found"
+          open(p, "w").write(s.replace(old, new))
+          '
+          
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
