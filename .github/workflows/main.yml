@@ -13,17 +13,32 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Unzip GitUpLite
+      - name: Unzip GitUpLite-v1.zip
         run: |
-          if [ -f "GitUpLite-v2.zip" ]; then
-            unzip -o GitUpLite-v2.zip -d .
-          elif [ -f "GitUpLite-v1.zip" ]; then
+          rm -rf GitUpLite
+          if [ -f "GitUpLite-v1.zip" ]; then
             unzip -o GitUpLite-v1.zip -d .
+          elif [ -f "GitUpLite.zip" ]; then
+            unzip -o GitUpLite.zip -d .
           else
-            echo "File ZIP GitUpLite tidak ditemukan di root repo!"
+            echo "File GitUpLite-v1.zip tidak ditemukan di root repo!"
             exit 1
           fi
           ls -la GitUpLite
+
+      - name: Patch newline bug in MainActivity.kt
+        run: |
+          python3 - <<'EOF'
+          p = "GitUpLite/app/src/main/java/com/baimdevs/gituplite/MainActivity.kt"
+          s = open(p, "r", encoding="utf-8").read()
+          old_log = '"Sukses!\nCommit: ${res.optString("commit_sha")}\nUploaded: ${res.optInt("uploaded")} | Skipped (same SHA): ${res.optInt("skipped")}"'
+          new_log = '"Sukses!\\nCommit: ${res.optString("commit_sha")}\\nUploaded: ${res.optInt("uploaded")} | Skipped (same SHA): ${res.optInt("skipped")}"'
+          old_prev = '"File: $name\nSiap di-upload: $total file\nDiabaikan (.gitignore/sampah): $ignored file"'
+          new_prev = '"File: $name\\nSiap di-upload: $total file\\nDiabaikan (.gitignore/sampah): $ignored file"'
+          s = s.replace(old_log, new_log).replace(old_prev, new_prev)
+          open(p, "w", encoding="utf-8").write(s)
+          print("Patch applied successfully.")
+          EOF
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
